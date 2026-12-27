@@ -9,10 +9,14 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.10.2" }
-      - run: unzip -o UndeadNexus.zip
-      - run: gradle assembleDebug
-        working-directory: UndeadNexus
+      - run: |
+          unzip -o UndeadNexus.zip
+          f=$(find . -name settings.gradle.kts | head -1)
+          if [ -z "$f" ]; then echo "Project not found in zip"; find . | head -50; exit 1; fi
+          cd "$(dirname "$f")"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: UndeadNexus-APK
-          path: UndeadNexus/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/outputs/apk/debug/app-debug.apk"
+          if-no-files-found: error
